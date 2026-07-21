@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="#0f4c5c" name="theme-color"/>
+<meta content="タクシー乗務員向け給与概算シミュレーター" name="description"/>
+<title>給与シミュレーター v1.3β（開発版）</title>
+<link href="manifest.json" rel="manifest"/>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body class="auth-pending"><section aria-live="polite" class="auth-gate no-print" id="authGate">
+<div class="auth-card">
+<h1>タクシー給与シミュレーター</h1>
+<p class="note">Version 1.3β（開発版）</p>
+<div class="setup-notice" hidden id="firebaseSetupNotice">Firebaseの初期設定が未完了です。管理者向けセットアップマニュアルをご確認ください。</div>
+<div class="auth-message" id="authMessage" role="status"></div>
+<button class="google-login-button" id="googleLoginButton" type="button">Googleでログイン</button>
+<form class="auth-form" id="inviteForm">
+<div id="invitePanel" hidden>
+<p class="note">事前に利用を許可されたGoogleアカウントです。初回利用時のみ、案内された招待コードを入力してください。</p>
+<label>招待コード<input autocomplete="one-time-code" id="inviteCode" required type="password"/></label>
+<label class="check-label"><input id="inviteTerms" required type="checkbox"/>ベータ版利用条件とプライバシーポリシーに同意します</label>
+<button type="submit">初回登録を完了する</button>
+<button class="ghost" id="inviteCancelButton" type="button">別のGoogleアカウントを使う</button>
+</div>
+</form>
+<p class="auth-footnote">利用できるのは、管理者が事前に許可リストへ登録したGoogleアカウントだけです。招待コードは初回登録時にのみ使用します。</p>
+</div>
+</section>
+<header class="app-header no-print">
+<div><h1>タクシー給与シミュレーター</h1><p id="headerShift">勤務区分未設定</p></div>
+<button aria-label="設定を開く" class="icon-button" id="openSettings">⚙️</button>
+<div class="header-controls"><span class="signed-in-user" id="signedInUser"></span><a class="ghost admin-link" hidden="" href="admin.html" id="adminPageLink">ユーザー管理</a><button class="ghost" id="logoutButton">ログアウト</button></div></header>
+<main class="app-layout">
+
+
+
+
+<section class="card no-print layout-entry">
+<h2>勤務実績を入力</h2>
+<form class="entry-form" id="entryForm">
+<label>勤務日<input id="date" required="" type="date"/></label>
+<fieldset class="paid-leave-selector"><legend>勤務・有給区分</legend><div class="paid-leave-radios"><label><input checked="" name="paidLeaveType" type="radio" value="0"/>通常勤務</label><label><input name="paidLeaveType" type="radio" value="1"/>1有給</label><label><input name="paidLeaveType" type="radio" value="2"/>2有給</label></div><p class="note" id="paidLeaveEntryNote"></p></fieldset>
+<label>税込営収<div class="money-input"><input id="grossRevenue" inputmode="numeric" min="0" required="" step="1" type="number"/><span>円</span></div></label>
+<label>税抜営収（自動）<div class="money-input"><input id="netRevenue" readonly="" type="text"/><span>円</span></div></label>
+<label>出勤時刻（アルコール）<input id="clockIn" required="" type="time"/></label>
+<label>退勤時刻（アルコール）<input id="clockOut" required="" type="time"/></label>
+<label>休日区分<select id="holidayType"><option value="normal">通常勤務</option><option value="statutory">法定休日出勤</option><option value="nonstatutory">法定外休日出勤</option></select></label>
+<fieldset><legend>通常休憩</legend>
+<div aria-label="通常休憩時間" class="break-picker">
+<label><span>時間</span><select aria-label="通常休憩の時間" id="normalBreakHours"></select><span>時間</span></label>
+<label><span>分</span><select aria-label="通常休憩の分" id="normalBreakMinutes"></select><span>分</span></label>
+</div>
+</fieldset>
+<fieldset><legend>深夜休憩（22:00〜翌5:00内）</legend>
+<div aria-label="深夜休憩時間" class="break-picker">
+<label><span>時間</span><select aria-label="深夜休憩の時間" id="nightBreakHours"></select><span>時間</span></label>
+<label><span>分</span><select aria-label="深夜休憩の分" id="nightBreakMinutes"></select><span>分</span></label>
+</div>
+</fieldset>
+<label class="check-label"><input id="hadAccident" type="checkbox"/>この乗務で事故あり</label>
+<label class="check-label"><input id="hadViolation" type="checkbox"/>この乗務で違反あり</label>
+<input id="editingId" type="hidden"/>
+<div class="actions full"><button type="submit">保存</button><button class="ghost" id="resetForm" type="button">入力欄クリア</button></div>
+</form>
+</section><section class="card layout-daily"><h2>日別明細</h2><div class="table-wrap"><table id="entriesTable"><thead><tr><th>勤務日</th><th>税込営収</th><th>出勤</th><th>退勤</th><th>実働</th><th>深夜</th><th>勤務・有給区分</th><th class="no-print">操作</th></tr></thead><tbody></tbody></table></div></section><section class="card dashboard layout-simulation">
+<div class="month-row no-print"><button class="ghost" id="prevMonth">前給与月</button><input id="currentMonth" type="month"/><button class="ghost" id="nextMonth">翌給与月</button></div>
+<h2 id="reportTitle">給与サマリー</h2><p class="note" id="payPeriod"></p>
+<div class="summary-grid">
+<div><span>税込営収</span><strong id="sumGross">0円</strong></div>
+<div><span>税抜営収</span><strong id="sumNet">0円</strong></div>
+<div><span>月間営収</span><strong id="payRevenue">0円</strong></div>
+<div><span>積算歩合給計</span><strong id="commissionTotal">0円</strong></div>
+<div><span>割増賃金計</span><strong id="premiumTotal">0円</strong></div>
+<div><span>諸手当</span><strong id="allowances">0円</strong></div>
+<div><span>有休加算</span><strong id="paidLeavePay">0円</strong></div>
+<div><span>概算総支給</span><strong id="grossPay">0円</strong></div>
+<div><span>所得税（自動）</span><strong id="incomeTaxResult">0円</strong></div>
+<div><span>控除合計</span><strong id="deductions">0円</strong></div>
+<div><span>概算手取り</span><strong id="takeHome">0円</strong></div>
+<div><span>乗務回数</span><strong id="shiftCount">0回</strong></div>
+</div>
+<h3>給与明細形式の内訳</h3><div class="breakdown" id="paySlipBreakdown"></div>
+<div class="actions no-print"><button id="printReport">印刷 / PDF保存</button><button class="secondary" id="exportCsv">CSV出力</button><button class="danger" id="closeMonth">給与締め</button></div>
+<div class="app-disclaimer" role="note">
+<p>※ 本アプリは給与支給額の概算を計算するシミュレーションツールです。</p>
+<p>本アプリの計算結果は参考値であり、給与支給額を保証するものではありません。</p>
+<p>実際の給与支給額は会社が発行する給与明細をご確認ください。</p>
+<p class="version-line">Version 1.3β（開発版）<br/>© Taxi Payroll Processing Simulator</p>
+</div>
+</section><section class="card no-print layout-history"><h2>給与締め履歴</h2><div id="historyList"></div></section></main>
+<dialog class="modal" id="onboardingDialog"><form id="onboardingForm" method="dialog"><h2>最初に勤務区分を選択してください</h2><label>勤務区分<select id="onboardingShiftType" required=""></select></label><div class="rule-box" id="onboardingRule"></div><label class="agree"><input id="agreeDisclaimer" required="" type="checkbox"/>免責事項を確認しました</label><button id="completeOnboarding">利用を開始</button><div class="app-disclaimer" role="note">
+<p>※ 本アプリは給与支給額の概算を計算するシミュレーションツールです。</p>
+<p>本アプリの計算結果は参考値であり、給与支給額を保証するものではありません。</p>
+<p>実際の給与支給額は会社が発行する給与明細をご確認ください。</p>
+<p class="version-line">Version 1.3β（開発版）<br/>© Taxi Payroll Processing Simulator</p>
+</div></form></dialog>
+<dialog class="modal settings-modal" id="settingsDialog"><form id="settingsForm" method="dialog"><div class="modal-title-row"><h2>設定</h2><button class="icon-button" value="cancel">✕</button></div>
+<label>勤務区分<select id="shiftType"></select></label><div class="rule-box" id="shiftRuleInfo"></div>
+<h3>控除・個人設定</h3><div class="form-grid">
+<label>健康保険<input id="healthInsurance" min="0" type="number"/></label><label>厚生年金<input id="pension" min="0" type="number"/></label><label>雇用保険<input id="employmentInsurance" min="0" type="number"/></label>
+<label>住民税<input id="residentTax" min="0" type="number"/></label><label>組合費<input id="unionFee" min="0" type="number"/></label><label>共済費<input id="mutualAidFee" min="0" type="number"/></label><label>その他控除<input id="otherDeduction" min="0" type="number"/></label>
+<label>扶養親族等の数<input id="dependentCount" max="20" min="0" type="number"/></label><label>源泉徴収区分<select id="withholdingCategory"><option value="A">甲欄（扶養控除等申告書あり）</option><option value="B">乙欄（申告書なし）</option></select></label>
+<label>標準報酬日額<input id="paidLeaveDailyRate" min="0" type="number"/></label></div>
+<h3>有給休暇管理</h3><div class="form-grid paid-leave-settings"><label>管理開始時の有給残日数<input id="paidLeaveOpeningBalance" min="0" step="0.5" type="number"/></label><label>次回有給付与日<input id="paidLeaveNextGrantDate" type="date"/></label><label>次回付与日数<input id="paidLeaveNextGrantDays" min="0" step="0.5" type="number"/></label><label>現在の有給残日数<input id="paidLeaveCurrentBalance" readonly="" type="text"/></label></div><p class="note">付与日を迎えると、設定した付与日数を一度だけ加算し、次回付与日は1年後へ更新します。</p><div class="paid-leave-history" id="paidLeaveHistoryList"></div>
+<p class="note">所得税は国税庁「令和8年分 給与所得の源泉徴収税額表（月額表）」により、社会保険料等控除後の給与額と扶養人数から概算します。</p>
+<details><summary>表示専用情報</summary><div class="form-grid"><label>消費税率<input id="taxRateDisplay" readonly=""/></label><label>1乗務所定労働時間<input id="standardShiftHoursDisplay" readonly=""/></label><label>月間所定労働時間<input id="standardHoursDisplay" readonly=""/></label></div></details>
+<details class="legal-details"><summary>利用条件・プライバシー</summary>
+<div class="legal-copy">
+<h4>ベータ版の利用条件</h4>
+<p>本アプリは給与支給額の概算確認を目的とするテスト版です。計算結果は参考値であり、実際の支給額を保証するものではありません。利用者は、会社が発行する給与明細を最終確認資料として使用してください。</p>
+<h4>データの取扱い</h4>
+<p>給与計算に入力した勤務実績および個人設定は、原則として利用者の端末内に保存されます。Googleログインに必要なメールアドレス、氏名、利用状態、登録日時および最終利用日時は、利用者管理のためFirebaseに保存されます。運営者が端末内の給与計算データを閲覧する機能はありません。</p>
+</div>
+</details>
+<div class="actions"><button id="saveSettings">設定を保存</button><button class="ghost" id="openAdmin" type="button">開発者設定</button></div></form></dialog>
+<dialog class="modal" id="adminDialog"><form id="adminForm" method="dialog"><div class="modal-title-row"><h2>開発者専用設定</h2><button class="icon-button" value="cancel">✕</button></div><p class="note">静的PWA内の簡易保護です。公開ソースから完全に秘匿できる認証ではありません。</p><div class="form-grid">
+<label>運賃改定係数<input id="fareRevisionCoefficient" step="0.0001" type="number"/></label><label>給与算定係数<input id="payRevenueCoefficient" step="0.0001" type="number"/></label><label>消費税率（%）<input id="taxRate" step="0.1" type="number"/></label>
+<label>模範勤務手当/月<input id="modelWorkAllowance" type="number"/></label><label>無事故手当/乗務<input id="accidentFreeAllowance" type="number"/></label><label>無違反手当/乗務<input id="violationFreeAllowance" type="number"/></label>
+<label>法定超 時間外割増（%）<input id="statutoryOvertimeRate" step="0.01" type="number"/></label><label>所定超 時間外割増（%）<input id="scheduledOvertimeRate" step="0.01" type="number"/></label><label>月60時間超 割増（%）<input id="over60Rate" step="0.01" type="number"/></label><label>法定休日割増（%）<input id="statutoryHolidayRate" step="0.01" type="number"/></label><label>法定外休日割増（%）<input id="nonStatutoryHolidayRate" step="0.01" type="number"/></label><label>深夜割増（%）<input id="nightRate" step="0.01" type="number"/></label></div><div class="actions"><button id="saveAdmin">開発者設定を保存</button></div></form></dialog>
+<script src="firebase-config.js"></script><script src="firebase-auth.js" type="module"></script><script src="tax-table-2026.js"></script><script src="app.js"></script></body></html>

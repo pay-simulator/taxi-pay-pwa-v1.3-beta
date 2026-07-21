@@ -1,0 +1,112 @@
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;color:#17212b;background:#eef3f5;line-height:1.5;--primary:#0f4c5c;--primary2:#176b7e;--danger:#a52a2a;--border:#d6e0e4;--muted:#5e6b73}*{box-sizing:border-box}body{margin:0}.app-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px max(16px,env(safe-area-inset-left));background:var(--primary);color:#fff;box-shadow:0 2px 8px #0002}.app-header h1{font-size:1.15rem;margin:0}.app-header p{margin:2px 0 0;font-size:.82rem;opacity:.9}main{max-width:980px;margin:18px auto;padding:0 12px 40px}.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 3px 14px #17313b0d}h2{font-size:1.18rem;margin:0 0 14px}h3{font-size:1rem;margin:20px 0 10px}.month-row{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:12px}.month-row input{max-width:170px}.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.summary-grid>div{padding:12px;background:#f5f8f9;border-radius:10px}.summary-grid span{display:block;font-size:.78rem;color:var(--muted)}.summary-grid strong{display:block;margin-top:4px;font-size:1.03rem;overflow-wrap:anywhere}.quick-form{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:12px;align-items:end}.quick-form .actions{grid-column:1/-1}label{display:block;font-size:.86rem;font-weight:650;color:#33434b}input,select,button{font:inherit}input,select{width:100%;margin-top:5px;border:1px solid #b9c8cf;border-radius:9px;padding:11px;background:#fff;color:#17212b}input[readonly]{background:#edf2f4;color:#526168}.money-input{display:flex;align-items:center}.money-input input{border-radius:9px 0 0 9px}.money-input span{margin-top:5px;padding:11px 10px;border:1px solid #b9c8cf;border-left:0;border-radius:0 9px 9px 0;background:#edf2f4}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:#fff;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.06)}button.secondary{background:#39798a}button.ghost{background:#e5edf0;color:#20323b}button.danger{background:var(--danger)}.icon-button{font-size:1.25rem;padding:8px 10px;background:#ffffff22}.note{font-size:.82rem;color:var(--muted)}.disclaimer{font-size:.78rem;color:#5c5050;background:#fff5f3;border-left:4px solid #bd6b5c;padding:10px;border-radius:4px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{border-bottom:1px solid var(--border);padding:10px 8px;text-align:left;white-space:nowrap}th{background:#f2f6f7}.history-item{padding:12px;border:1px solid var(--border);border-radius:9px;margin-bottom:8px}.modal{border:0;border-radius:14px;padding:0;max-width:680px;width:min(94vw,680px);box-shadow:0 18px 60px #0005}.modal::backdrop{background:#0d202899}.modal form{padding:22px}.settings-modal{max-height:90vh;overflow:auto}.modal-title-row{display:flex;align-items:center;justify-content:space-between}.modal-title-row .icon-button{background:#edf2f4;color:#1f3139}.rule-box{margin:12px 0;padding:12px;background:#edf7f9;border-radius:9px;font-size:.86rem}.agree{display:flex;gap:8px;align-items:flex-start;margin:14px 0}.agree input{width:auto;margin-top:4px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}details{margin-top:16px}summary{cursor:pointer;font-weight:700}.hidden{display:none!important}@media(max-width:700px){.quick-form,.form-grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr 1fr}.app-header h1{font-size:1rem}.card{padding:14px}.month-row{justify-content:space-between}.month-row button{padding:9px 10px;font-size:.8rem}}@media(max-width:430px){.summary-grid{grid-template-columns:1fr}.quick-form{grid-template-columns:1fr}.money-input input{font-size:1.15rem}}@media print{body{background:#fff}.no-print,.app-header,dialog{display:none!important}main{max-width:none;margin:0;padding:0}.card{box-shadow:none;border:0;padding:0;margin:0 0 18px}.summary-grid{grid-template-columns:repeat(3,1fr)}.disclaimer{border:1px solid #aaa}}
+.entry-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}.entry-form fieldset{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:0}.entry-form legend{font-size:.82rem;font-weight:700}.time-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check-label{display:flex;align-items:center;gap:8px;padding:10px 0}.check-label input{width:auto;margin:0}.full{grid-column:1/-1}.breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.breakdown h4{grid-column:1/-1;margin:12px 0 2px;border-bottom:1px solid var(--border);padding-bottom:4px}.breakdown>div{display:flex;justify-content:space-between;gap:12px;background:#f7f9fa;padding:9px;border-radius:7px}.breakdown span{color:var(--muted);font-size:.84rem}@media(max-width:700px){.entry-form{grid-template-columns:1fr}.breakdown{grid-template-columns:1fr}}
+
+/* Version 1.0β: service disclaimer and legal information */
+.app-disclaimer {
+  margin-top: 1.25rem;
+  padding-top: .9rem;
+  border-top: 1px solid rgba(15, 76, 92, .18);
+  color: #68777c;
+  font-size: .72rem;
+  line-height: 1.55;
+  text-align: left;
+}
+.app-disclaimer p { margin: .15rem 0; }
+.app-disclaimer .version-line {
+  margin-top: .55rem;
+  text-align: center;
+  letter-spacing: .01em;
+}
+.legal-details { margin-top: 1rem; }
+.legal-copy {
+  padding: .75rem .15rem .15rem;
+  color: #495b61;
+  font-size: .85rem;
+  line-height: 1.65;
+}
+.legal-copy h4 { margin: .65rem 0 .25rem; }
+.legal-copy p { margin: .25rem 0 .65rem; }
+@media print {
+  .app-disclaimer { font-size: 8.5pt; color: #555; break-inside: avoid; }
+}
+
+/* Layout order is fixed on both desktop and mobile. */
+.app-layout{display:flex;flex-direction:column}
+.layout-entry{order:1}
+.layout-daily{order:2}
+.layout-simulation{order:3}
+.layout-history{order:4}
+.layout-footer{order:5}
+
+/* 休憩時間の選択式入力：スマホではOS標準のピッカーを使用 */
+.break-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.break-picker label{display:grid;grid-template-columns:auto minmax(5.5em,1fr) auto;gap:8px;align-items:center}
+.break-picker label>span:first-child{font-size:.82rem;font-weight:700;color:var(--muted)}
+.break-picker select{min-height:48px;font-size:1.1rem;font-weight:700;text-align:center;text-align-last:center;background:#fff;touch-action:manipulation}
+.break-picker label>span:last-child{font-size:.9rem}
+@media(max-width:420px){.break-picker{grid-template-columns:1fr}.break-picker select{min-height:52px;font-size:1.15rem}}
+
+
+/* Firebase Authentication / user management */
+.auth-pending > .app-header,
+.auth-pending > main,
+.auth-pending > dialog { display:none !important; }
+.auth-gate{position:static;width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#e8f3f5,#f7fafb);overflow:visible}
+.auth-gate[hidden]{display:none!important}
+.auth-card{width:min(100%,480px);background:#fff;border-radius:18px;padding:24px;box-shadow:0 14px 40px rgba(0,0,0,.16)}
+.auth-card h1{margin-top:0;font-size:1.55rem}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+.auth-tab{background:#e7eef0;color:#19383f;border:0}
+.auth-tab.active{background:var(--primary,#0f4c5c);color:#fff}
+.auth-form{display:grid;gap:14px}
+.auth-form[hidden]{display:none!important}
+.auth-form label{display:grid;gap:6px;font-weight:700}
+.auth-form input{min-height:48px;font-size:1rem}
+.auth-message{min-height:1.4em;margin:8px 0;color:#a11212;font-weight:700}
+.auth-message[data-kind="info"]{color:#305d6a}
+.setup-notice{padding:12px;border:1px solid #d7a900;background:#fff8d8;border-radius:10px}
+.auth-footnote{font-size:.8rem;color:var(--muted,#667);line-height:1.6;margin-bottom:0}
+.header-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.signed-in-user{font-size:.82rem;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-link{display:inline-flex;align-items:center;text-decoration:none;padding:.55rem .7rem;border-radius:8px}
+.admin-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.admin-summary>div{background:#f1f5f6;border-radius:12px;padding:14px;display:grid;gap:5px}
+.admin-summary span{font-size:.82rem;color:var(--muted,#667)}
+.admin-summary strong{font-size:1.35rem}
+.code-admin-box{margin:16px 0;padding:16px;background:#f6f8f9;border-radius:12px}
+.code-admin-form{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end}
+@media(max-width:700px){.header-controls{width:100%;justify-content:flex-start}.signed-in-user{max-width:100%}.admin-summary{grid-template-columns:1fr}.code-admin-form{grid-template-columns:1fr}.auth-card{padding:18px}}
+
+
+/* Paid leave management */
+.paid-leave-selector{grid-column:1/-1}.paid-leave-radios{display:flex;flex-wrap:wrap;gap:10px}.paid-leave-radios label{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:9px 16px;border:1px solid #b8c8cc;border-radius:10px;background:#fff;font-weight:700;cursor:pointer}.paid-leave-radios label:has(input:checked){border-color:var(--primary);background:#e6f1f3;box-shadow:inset 0 0 0 1px var(--primary)}.paid-leave-radios input{width:1.15rem;height:1.15rem;margin:0}.paid-leave-settings{margin-bottom:10px}.paid-leave-history{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;max-height:180px;overflow:auto}.paid-leave-history div{padding:4px 0}.entry-form :disabled{opacity:.55;cursor:not-allowed}.code-admin-box hr{border:0;border-top:1px solid var(--border);margin:22px 0}@media(max-width:520px){.paid-leave-radios{display:grid;grid-template-columns:repeat(3,1fr)}.paid-leave-radios label{padding:9px 5px}}
+
+/* 利用者代行登録 */
+.proxy-registration-box { margin-top: 18px; }
+.proxy-registration-box .code-admin-form { align-items: end; }
+.proxy-registration-box select { min-height: 44px; }
+
+/* v1.2β 初回パスワード変更（必須） */
+.password-change-pending > .app-header,
+.password-change-pending > main,
+.password-change-pending > dialog,
+.password-change-pending > .auth-gate { display:none !important; }
+.password-change-gate{position:static;width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#e8f3f5,#f7fafb);overflow:visible}
+.password-change-gate[hidden]{display:none!important}
+.password-change-gate .ghost{width:100%;margin-top:10px}
+
+.account-password-section{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:#f7fafb}.account-password-section h3{margin-top:0}.account-password-message{margin-top:12px}.account-password-section button:disabled{opacity:.6;cursor:wait}
+
+
+/* v1.2β input safety audit 2026-07-17
+   Interactive controls remain in the normal hit-test flow.
+   Intentional disabled and readonly states are preserved. */
+.auth-card,.modal form,.entry-form,.form-grid,.code-admin-form{isolation:isolate}
+input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled),label{pointer-events:auto}
+input:not(:disabled),select:not(:disabled),textarea:not(:disabled){touch-action:manipulation;-webkit-user-select:text;user-select:text}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid rgba(15,76,92,.35);outline-offset:2px}
+.auth-gate::before,.auth-gate::after,.password-change-gate::before,.password-change-gate::after,.auth-card::before,.auth-card::after{content:none!important;display:none!important;pointer-events:none!important}
+body.auth-pending,body.password-change-pending{min-height:100vh}
+@media(max-width:520px){.auth-gate,.password-change-gate{align-items:flex-start}.auth-card{margin-top:12px;margin-bottom:12px}}
+
+.google-login-button{width:100%;min-height:50px;margin:12px 0;padding:12px 16px;border:1px solid #c7cdd1;border-radius:8px;background:#fff;color:#222;font:inherit;font-weight:700;cursor:pointer}.google-login-button:hover{background:#f7f7f7}.google-login-button:disabled{opacity:.6;cursor:wait}

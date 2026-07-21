@@ -1,0 +1,11 @@
+{
+  "name":"給与シミュレーター v1.3β",
+  "short_name":"給与v1.3β",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#eef3f5",
+  "theme_color":"#0f4c5c",
+  "lang":"ja",
+  "description":"給与シミュレーター v1.3β（開発版）"
+}

@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function email() { return request.auth.token.email; }
+    function adminDoc() { return get(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && adminDoc().data.enabled != false; }
+    function role() { return adminDoc().data.role; }
+    function isSystemAdmin() { return isAdmin() && (role() == 'system_admin' || role() == null); }
+    function isOperationsAdmin() { return isAdmin() && (role() == 'operations_admin' || role() == 'system_admin' || role() == null); }
+    function allowDoc() { return get(/databases/$(database)/documents/betaAllowlist/$(email())); }
+    function isAllowlisted() { return signedIn() && exists(/databases/$(database)/documents/betaAllowlist/$(email())) && allowDoc().data.enabled == true; }
+    function isRegistered() { return isAllowlisted() && allowDoc().data.invitationUsed == true && allowDoc().data.registeredUid == request.auth.uid; }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || isOperationsAdmin());
+      allow list: if isOperationsAdmin();
+      allow create, update, delete: if isSystemAdmin();
+    }
+    match /adminRoleRequests/{requestId} {
+      allow read: if isOperationsAdmin() || (signedIn() && resource.data.targetUid == request.auth.uid);
+      allow create: if isSystemAdmin();
+      allow update: if isSystemAdmin() || (signedIn() && resource.data.targetUid == request.auth.uid);
+      allow delete: if false;
+    }
+    match /auditLogs/{logId} {
+      allow read: if isOperationsAdmin();
+      allow create: if isOperationsAdmin();
+      allow update, delete: if false;
+    }
+    match /preregistrations/{emailAddress} {
+      allow read, create, update: if isOperationsAdmin();
+      allow delete: if isSystemAdmin();
+    }
+    match /driverNumberIndex/{driverNumber} {
+      allow read, create, update: if isOperationsAdmin();
+      allow delete: if isSystemAdmin();
+    }
+    match /betaAllowlist/{emailAddress} {
+      allow get: if signedIn() && (emailAddress == email() || isOperationsAdmin());
+      allow list, create, delete: if isOperationsAdmin();
+      allow update: if isOperationsAdmin() || (signedIn() && emailAddress == email() && resource.data.enabled == true && resource.data.invitationUsed == false && resource.data.registeredUid == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invitationUsed','registeredUid','registeredAt']) && request.resource.data.invitationUsed == true && request.resource.data.registeredUid == request.auth.uid);
+    }
+    match /accessCodes/{codeHash} {
+      allow get: if isAllowlisted() || isOperationsAdmin();
+      allow list, create, delete: if isOperationsAdmin();
+      allow update: if isOperationsAdmin() || (isAllowlisted() && resource.data.active == true && resource.data.usageCount is int && resource.data.maxUses is int && request.resource.data.usageCount == resource.data.usageCount + 1 && request.resource.data.usageCount <= resource.data.maxUses && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usageCount','lastUsedAt','lastUsedBy']) && request.resource.data.lastUsedBy == request.auth.uid);
+    }
+    match /users/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || isOperationsAdmin());
+      allow list: if isOperationsAdmin();
+      allow create: if isAllowlisted() && uid == request.auth.uid && request.resource.data.email == email() && request.resource.data.status == 'active' && request.resource.data.authProvider == 'google.com';
+      allow update: if isOperationsAdmin() || (signedIn() && uid == request.auth.uid && isRegistered() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']));
+      allow delete: if isSystemAdmin();
+    }
+  }
+}
