@@ -22,8 +22,6 @@ import {
   orderBy,
   query
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-import { parsePreregistrationRows, importPreregistrationRecord } from './preregistration-import.js';
-import { writeAuditLog, listAuditLogs, auditLogsToCsv, downloadCsv } from './audit-log.js';
 
 const config = window.TAXI_PAY_FIREBASE_CONFIG || {};
 
@@ -415,104 +413,6 @@ if (!config.enabled || !config.apiKey || config.apiKey === 'REPLACE_ME') {
     }
   });
 
-
-  let preregistrationPreview = null;
-  let currentAdminProfile = null;
-  let currentAuditLogs = [];
-
-  function actorOf(user) {
-    const role = currentAdminProfile?.role || 'system_admin';
-    return {
-      uid: user.uid,
-      email: user.email || null,
-      name: user.displayName || currentAdminProfile?.displayName || null,
-      roles: [role]
-    };
-  }
-
-  function renderPreregistrationPreview(result) {
-    const body = document.getElementById('preregistrationBody');
-    body.innerHTML = '';
-    for (const record of result.records) {
-      const row = document.createElement('tr');
-      row.innerHTML = `<td>${record.sourceRow}</td><td>${escapeHtml(record.name)}</td><td>${escapeHtml(record.email)}</td><td>${escapeHtml(record.driverNumber || '登録待ち')}</td><td>${escapeHtml(record.officeName)}</td><td>取込可能</td>`;
-      body.appendChild(row);
-    }
-    for (const item of result.errors) {
-      const row = document.createElement('tr');
-      row.innerHTML = `<td>${item.sourceRow}</td><td>${escapeHtml(item.record.name)}</td><td>${escapeHtml(item.record.email)}</td><td>${escapeHtml(item.record.driverNumber || '—')}</td><td>${escapeHtml(item.record.officeName)}</td><td>${escapeHtml(item.errors.join('・'))}</td>`;
-      body.appendChild(row);
-    }
-  }
-
-  document.getElementById('previewPreregistration').addEventListener('click', async () => {
-    const status = document.getElementById('preregistrationStatus');
-    try {
-      const file = document.getElementById('preregistrationFile').files[0];
-      if (!file) throw new Error('事前登録マスターExcelを選択してください。');
-      if (!window.XLSX) throw new Error('Excel読込ライブラリを読み込めませんでした。');
-      setStatus(status, 'Excelを確認しています…', 'info');
-      const data = await file.arrayBuffer();
-      const workbook = window.XLSX.read(data, { type: 'array' });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = window.XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-      preregistrationPreview = parsePreregistrationRows(rows);
-      renderPreregistrationPreview(preregistrationPreview);
-      document.getElementById('importPreregistration').disabled = preregistrationPreview.records.length === 0;
-      setStatus(status, `取込可能${preregistrationPreview.records.length}件、要修正${preregistrationPreview.errors.length}件です。`, preregistrationPreview.errors.length ? 'info' : 'success');
-    } catch (error) {
-      preregistrationPreview = null;
-      document.getElementById('importPreregistration').disabled = true;
-      setStatus(status, errorText(error, 'Excelを確認できませんでした。'), 'error');
-    }
-  });
-
-  document.getElementById('importPreregistration').addEventListener('click', async () => {
-    const status = document.getElementById('preregistrationStatus');
-    const user = auth.currentUser;
-    if (!user || !preregistrationPreview) return;
-    if (!confirm(`${preregistrationPreview.records.length}件をFirestoreへ取り込みますか？`)) return;
-    try {
-      const button = document.getElementById('importPreregistration');
-      button.disabled = true;
-      let completed = 0;
-      for (const record of preregistrationPreview.records) {
-        await importPreregistrationRecord(db, actorOf(user), record);
-        completed += 1;
-        setStatus(status, `${completed}/${preregistrationPreview.records.length}件を取り込みました。`, 'info');
-      }
-      setStatus(status, `${completed}件の取込が完了しました。`, 'success');
-      await loadAuditLogs();
-    } catch (error) {
-      setStatus(status, errorText(error, '事前登録マスターを取り込めませんでした。'), 'error');
-      document.getElementById('importPreregistration').disabled = false;
-    }
-  });
-
-  async function loadAuditLogs() {
-    const status = document.getElementById('auditStatus');
-    try {
-      setStatus(status, '監査ログを読み込んでいます…', 'info');
-      currentAuditLogs = await listAuditLogs(db, { limit: 500 });
-      const body = document.getElementById('auditBody');
-      body.innerHTML = currentAuditLogs.map(log => `<tr><td>${escapeHtml(formatTimestamp(log.occurredAt))}</td><td>${escapeHtml(log.action || '—')}</td><td>${escapeHtml(log.actorName || log.actorEmail || '—')}</td><td>${escapeHtml(log.targetName || log.targetId || '—')}</td><td>${escapeHtml(log.result || '—')}</td></tr>`).join('');
-      setStatus(status, `${currentAuditLogs.length}件を表示しています。`, 'success');
-    } catch (error) {
-      setStatus(status, errorText(error, '監査ログを読み込めませんでした。'), 'error');
-    }
-  }
-
-  document.getElementById('reloadAuditLogs').addEventListener('click', loadAuditLogs);
-  document.getElementById('exportAuditLogs').addEventListener('click', async () => {
-    const user = auth.currentUser;
-    if (!user) return;
-    if (!currentAuditLogs.length) await loadAuditLogs();
-    downloadCsv(`audit-log-${new Date().toISOString().slice(0,10)}.csv`, auditLogsToCsv(currentAuditLogs));
-    await writeAuditLog(db, actorOf(user), {
-      action: 'audit.exported', targetType: 'auditLogs', targetId: 'csv', after: { count: currentAuditLogs.length }
-    });
-  });
-
   getRedirectResult(auth).catch((error) => {
     setStatus(message, errorText(error, 'Googleログインに失敗しました。'), 'error');
   });
@@ -532,12 +432,33 @@ if (!config.enabled || !config.apiKey || config.apiKey === 'REPLACE_ME') {
         return;
       }
 
-      currentAdminProfile = adminSnapshot.data();
       showPage();
-      await Promise.all([loadAllowlist(), loadUsers(), loadAuditLogs()]);
+      await Promise.all([loadAllowlist(), loadUsers()]);
     } catch (error) {
       await signOut(auth).catch(() => {});
       showGate(errorText(error, '管理者権限を確認できませんでした。'));
     }
   });
 }
+
+
+// v1.3β 事前登録マスターと猶予期間表示
+async function refreshV13Status(){
+  try{
+    const success=await getDocs(collection(db,'v13LoginSuccess'));
+    const count=success.docs.filter(x=>x.data().isAdmin!==true).length;
+    const el=document.getElementById('v13LoginCount'); if(el)el.textContent=`${count}人`;
+    const st=await getDoc(doc(db,'appSettings','v1_3_beta')); const box=document.getElementById('graceStatus');
+    if(box){if(!st.exists()||!st.data().gracePeriodStartedAt)box.textContent='未開始';else{const d=st.data().gracePeriodStartedAt.toDate();const end=new Date(d);end.setDate(end.getDate()+13);box.textContent=`進行中（${d.toLocaleDateString('ja-JP')}〜${end.toLocaleDateString('ja-JP')}）`;}}
+  }catch(e){console.error(e);}
+}
+async function importMasterCsv(){
+  const file=document.getElementById('masterCsv')?.files?.[0],status=document.getElementById('masterStatus');if(!file){status.textContent='CSVファイルを選択してください。';return;}
+  const text=await file.text(),lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean),headers=lines.shift().split(',').map(x=>x.trim());
+  const required=['displayName','email','driverNumber','office','unionStatus','tester','enabled'];if(required.some(x=>!headers.includes(x))){status.textContent='見出しが仕様と一致しません。';return;}
+  let ok=0,ng=0;
+  for(const line of lines){try{const vals=line.split(',').map(x=>x.trim().replace(/^"|"$/g,'')),row=Object.fromEntries(headers.map((h,i)=>[h,vals[i]??''])),email=String(row.email).toLowerCase();if(!email||!row.driverNumber)throw new Error();await setDoc(doc(db,'betaAllowlist',email),{displayName:row.displayName||'',email,driverNumber:String(row.driverNumber),office:row.office||'',unionStatus:row.unionStatus==='member'?'member':'nonmember',tester:String(row.tester).toLowerCase()!=='false',enabled:String(row.enabled).toLowerCase()!=='false',version:'v1.3-beta',updatedAt:serverTimestamp()},{merge:true});ok++;}catch{ng++;}}
+  status.textContent=`取込完了：成功${ok}件／エラー${ng}件`;await loadAllowlist();
+}
+document.getElementById('importMaster')?.addEventListener('click',()=>importMasterCsv().catch(e=>{document.getElementById('masterStatus').textContent=`取込失敗：${e.message}`}));
+setTimeout(refreshV13Status,1000);

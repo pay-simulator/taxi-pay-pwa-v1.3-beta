@@ -1,4 +1,4 @@
-const CACHE = 'taxi-pay-v13-beta-dev-20260722-1';
+const CACHE = 'taxi-pay-v1.3-beta-20260724';
 
 const FILES = [
   './',
@@ -10,10 +10,7 @@ const FILES = [
   './firebase-config.js',
   './firebase-auth.js',
   './admin.html',
-  './admin.js',
-  './access-control.js',
-  './audit-log.js',
-  './preregistration-import.js'
+  './admin.js'
 ];
 
 self.addEventListener('install', (event) => {

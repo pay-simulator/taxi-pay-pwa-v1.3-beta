@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0f4c5c">
-  <title>管理画面 | 給与シミュレーター v1.3β（開発版）</title>
+  <title>ユーザー管理 | タクシー給与シミュレーター</title>
   <link href="styles.css" rel="stylesheet">
 </head>
 
@@ -21,7 +21,7 @@
   <header class="app-header">
     <div>
       <h1>登録ユーザー管理</h1>
-      <p>Version 1.3β（開発版）</p>
+      <p>Version 1.3β</p>
     </div>
     <div class="header-controls">
       <a class="ghost admin-link" href="index.html">アプリへ戻る</a>
@@ -44,7 +44,9 @@
           <span>利用停止</span>
           <strong id="lockedCount">0人</strong>
         </div>
-      </div>
+      </div><div><span>v1.3βログイン成功</span><strong id="v13LoginCount">0人</strong></div><div><span>14日猶予期間</span><strong id="graceStatus">未開始</strong></div>
+
+      <div class="code-admin-box"><h2>v1.3β 事前登録マスター</h2><p class="note">CSV見出し：displayName,email,driverNumber,office,unionStatus,tester,enabled</p><input id="masterCsv" type="file" accept=".csv,text/csv"><button id="importMaster" type="button">CSVを取り込む</button><p id="masterStatus" class="note" aria-live="polite"></p></div>
 
       <div class="code-admin-box">
         <h2>β版無料利用コードの発行</h2>
@@ -116,26 +118,6 @@
         </div>
       </div>
 
-
-      <div class="code-admin-box" id="preregistrationSection">
-        <h2>事前登録マスター取込</h2>
-        <p class="note">指定のExcelファイルを読み込み、内容を検査してFirestoreへ登録します。既存利用者の乗務員番号未入力は登録待ちとして扱います。</p>
-        <input id="preregistrationFile" type="file" accept=".xlsx,.xls">
-        <button id="previewPreregistration" type="button">内容を確認</button>
-        <button id="importPreregistration" type="button" disabled>Firestoreへ取込</button>
-        <p class="note" id="preregistrationStatus" aria-live="polite"></p>
-        <div class="table-wrap"><table><thead><tr><th>行</th><th>氏名</th><th>メール</th><th>乗務員番号</th><th>営業所</th><th>状態</th></tr></thead><tbody id="preregistrationBody"></tbody></table></div>
-      </div>
-
-      <div class="code-admin-box" id="auditSection">
-        <h2>権限変更履歴・監査ログ</h2>
-        <p class="note">システム管理者と運営管理者が閲覧・CSV出力できます。ログはアプリから編集・削除できません。</p>
-        <button id="reloadAuditLogs" type="button">最新ログを表示</button>
-        <button id="exportAuditLogs" type="button">CSV出力</button>
-        <p class="note" id="auditStatus" aria-live="polite"></p>
-        <div class="table-wrap"><table><thead><tr><th>日時</th><th>操作</th><th>実行者</th><th>対象</th><th>結果</th></tr></thead><tbody id="auditBody"></tbody></table></div>
-      </div>
-
       <h2>登録ユーザー一覧</h2>
       <p class="note" id="adminStatus" aria-live="polite"></p>
       <div class="table-wrap">
@@ -157,7 +139,6 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="firebase-config.js"></script>
   <script src="admin.js" type="module"></script>
 </body>

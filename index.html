@@ -6,39 +6,31 @@
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#0f4c5c" name="theme-color"/>
 <meta content="タクシー乗務員向け給与概算シミュレーター" name="description"/>
-<title>給与シミュレーター v1.3β（開発版）</title>
+<title>タクシー給与シミュレーター</title>
 <link href="manifest.json" rel="manifest"/>
 <link href="styles.css" rel="stylesheet"/>
 </head>
 <body class="auth-pending"><section aria-live="polite" class="auth-gate no-print" id="authGate">
 <div class="auth-card">
 <h1>タクシー給与シミュレーター</h1>
-<p class="note">Version 1.3β（開発版）</p>
+<p class="note">Version 1.3β</p>
 <div class="setup-notice" hidden id="firebaseSetupNotice">Firebaseの初期設定が未完了です。管理者向けセットアップマニュアルをご確認ください。</div>
 <div class="auth-message" id="authMessage" role="status"></div>
 <button class="google-login-button" id="googleLoginButton" type="button">Googleでログイン</button>
-<form class="auth-form" id="inviteForm">
-<div id="invitePanel" hidden>
-<p class="note">事前に利用を許可されたGoogleアカウントです。初回利用時のみ、案内された招待コードを入力してください。</p>
-<label>招待コード<input autocomplete="one-time-code" id="inviteCode" required type="password"/></label>
-<label class="check-label"><input id="inviteTerms" required type="checkbox"/>ベータ版利用条件とプライバシーポリシーに同意します</label>
-<button type="submit">初回登録を完了する</button>
-<button class="ghost" id="inviteCancelButton" type="button">別のGoogleアカウントを使う</button>
-</div>
-</form>
-<p class="auth-footnote">利用できるのは、管理者が事前に許可リストへ登録したGoogleアカウントだけです。招待コードは初回登録時にのみ使用します。</p>
+<div class="setup-notice prereg-notice">初回利用前に、管理者による事前登録が必要です。登録済みのGoogleアカウントでログインしてください。</div>
+<p class="auth-footnote">利用できるのは、事前登録マスターに登録されたGoogleアカウントだけです。</p>
 </div>
 </section>
 <header class="app-header no-print">
 <div><h1>タクシー給与シミュレーター</h1><p id="headerShift">勤務区分未設定</p></div>
 <button aria-label="設定を開く" class="icon-button" id="openSettings">⚙️</button>
-<div class="header-controls"><span class="signed-in-user" id="signedInUser"></span><a class="ghost admin-link" hidden="" href="admin.html" id="adminPageLink">ユーザー管理</a><button class="ghost" id="logoutButton">ログアウト</button></div></header>
+<div class="header-controls"><span id="userEligibility" class="eligibility-badge"></span><span class="signed-in-user" id="signedInUser"></span><a class="ghost admin-link" hidden="" href="admin.html" id="adminPageLink">ユーザー管理</a><button class="ghost" id="logoutButton">ログアウト</button></div></header>
 <main class="app-layout">
 
 
 
 
-<section class="card no-print layout-entry">
+<section class="card no-print union-dashboard" data-union-only hidden><h2>組合員ダッシュボード</h2><div class="summary-grid"><div><span>目標手取り</span><input id="targetTakeHome" type="number" min="0" step="1000" placeholder="例 430000"></div><div><span>追加で必要な税込営収</span><strong id="neededRevenue">—</strong></div><div><span>実質還元率</span><strong id="effectiveReturn">—</strong></div><div><span>手取り還元率</span><strong id="takeHomeReturn">—</strong></div><div><span>時間あたり手取り</span><strong id="hourlyTakeHome">—</strong></div></div><h3>休憩管理</h3><p id="restStatus">連続運転：0分</p><div class="actions"><button id="startRest" type="button">休憩開始</button><button id="endRest" class="secondary" type="button">休憩終了</button></div></section><section class="card no-print layout-entry">
 <h2>勤務実績を入力</h2>
 <form class="entry-form" id="entryForm">
 <label>勤務日<input id="date" required="" type="date"/></label>
@@ -88,14 +80,14 @@
 <p>※ 本アプリは給与支給額の概算を計算するシミュレーションツールです。</p>
 <p>本アプリの計算結果は参考値であり、給与支給額を保証するものではありません。</p>
 <p>実際の給与支給額は会社が発行する給与明細をご確認ください。</p>
-<p class="version-line">Version 1.3β（開発版）<br/>© Taxi Payroll Processing Simulator</p>
+<p class="version-line">Version 1.3β<br/>© Taxi Payroll Processing Simulator</p>
 </div>
 </section><section class="card no-print layout-history"><h2>給与締め履歴</h2><div id="historyList"></div></section></main>
 <dialog class="modal" id="onboardingDialog"><form id="onboardingForm" method="dialog"><h2>最初に勤務区分を選択してください</h2><label>勤務区分<select id="onboardingShiftType" required=""></select></label><div class="rule-box" id="onboardingRule"></div><label class="agree"><input id="agreeDisclaimer" required="" type="checkbox"/>免責事項を確認しました</label><button id="completeOnboarding">利用を開始</button><div class="app-disclaimer" role="note">
 <p>※ 本アプリは給与支給額の概算を計算するシミュレーションツールです。</p>
 <p>本アプリの計算結果は参考値であり、給与支給額を保証するものではありません。</p>
 <p>実際の給与支給額は会社が発行する給与明細をご確認ください。</p>
-<p class="version-line">Version 1.3β（開発版）<br/>© Taxi Payroll Processing Simulator</p>
+<p class="version-line">Version 1.3β<br/>© Taxi Payroll Processing Simulator</p>
 </div></form></dialog>
 <dialog class="modal settings-modal" id="settingsDialog"><form id="settingsForm" method="dialog"><div class="modal-title-row"><h2>設定</h2><button class="icon-button" value="cancel">✕</button></div>
 <label>勤務区分<select id="shiftType"></select></label><div class="rule-box" id="shiftRuleInfo"></div>
@@ -120,4 +112,4 @@
 <label>運賃改定係数<input id="fareRevisionCoefficient" step="0.0001" type="number"/></label><label>給与算定係数<input id="payRevenueCoefficient" step="0.0001" type="number"/></label><label>消費税率（%）<input id="taxRate" step="0.1" type="number"/></label>
 <label>模範勤務手当/月<input id="modelWorkAllowance" type="number"/></label><label>無事故手当/乗務<input id="accidentFreeAllowance" type="number"/></label><label>無違反手当/乗務<input id="violationFreeAllowance" type="number"/></label>
 <label>法定超 時間外割増（%）<input id="statutoryOvertimeRate" step="0.01" type="number"/></label><label>所定超 時間外割増（%）<input id="scheduledOvertimeRate" step="0.01" type="number"/></label><label>月60時間超 割増（%）<input id="over60Rate" step="0.01" type="number"/></label><label>法定休日割増（%）<input id="statutoryHolidayRate" step="0.01" type="number"/></label><label>法定外休日割増（%）<input id="nonStatutoryHolidayRate" step="0.01" type="number"/></label><label>深夜割増（%）<input id="nightRate" step="0.01" type="number"/></label></div><div class="actions"><button id="saveAdmin">開発者設定を保存</button></div></form></dialog>
-<script src="firebase-config.js"></script><script src="firebase-auth.js" type="module"></script><script src="tax-table-2026.js"></script><script src="app.js"></script></body></html>
+<script src="diagnostics.js"></script><script src="firebase-config.js"></script><script src="tax-table-2026.js"></script><script src="app.js"></script><script src="v13-features.js"></script><script src="boot.js"></script></body></html>
