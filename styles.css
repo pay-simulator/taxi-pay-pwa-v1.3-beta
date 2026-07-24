@@ -4,14 +4,18 @@
 /* Version 1.0β: service disclaimer and legal information */
 .app-disclaimer {
   margin-top: 1.25rem;
-  padding-top: .9rem;
-  border-top: 1px solid rgba(15, 76, 92, .18);
-  color: #68777c;
-  font-size: .72rem;
-  line-height: 1.55;
+  padding: .9rem 1rem;
+  border: 1px solid rgba(15, 76, 92, .28);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  background: #f4f8f9;
+  color: #465960;
+  font-size: .82rem;
+  line-height: 1.65;
   text-align: left;
 }
-.app-disclaimer p { margin: .15rem 0; }
+.app-disclaimer p { margin: .35rem 0; }
+.app-disclaimer .disclaimer-title { margin-top: 0; color: #20343c; font-weight: 800; }
 .app-disclaimer .version-line {
   margin-top: .55rem;
   text-align: center;
